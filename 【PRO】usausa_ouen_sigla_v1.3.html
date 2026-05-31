@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌅 うさうさ研修工房 — 新卒応援フレーズジェネレーター v1.3【PRO】</title>
+<style>
+:root{
+  --bg1:#FFF6EC; --bg2:#FFE4CC; --card:#FFFFFF; --ink:#3A2A1E; --sub:#9A6A4A;
+  --line:#FAD6B8; --accent:#FF7A3C; --accent2:#FFB067; --leaf:#E0A21B; --sun:#FFC93C;
+  --chip:#FFEBD8; --shadow:rgba(255,122,60,.18);
+}
+[data-theme="star"]{
+  --bg1:#161438; --bg2:#241a52; --card:#211C49; --ink:#F3EEFF; --sub:#B9AEE6;
+  --line:#3C3170; --accent:#FFD24A; --accent2:#9B7BFF; --leaf:#7BE0C8; --sun:#FFD24A;
+  --chip:#2C2560; --shadow:rgba(0,0,0,.35);
+}
+[data-theme="rainbow"]{
+  --bg1:#FFFDF5; --bg2:#E9FBFF; --card:#FFFFFF; --ink:#22324A; --sub:#5C6E8A;
+  --line:#CFE9F2; --accent:#FF5DA2; --accent2:#33C1FF; --leaf:#34C759; --sun:#FFD23F;
+  --chip:#EAF7FB; --shadow:rgba(51,193,255,.2);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",sans-serif;
+  color:var(--ink); line-height:1.7; position:relative; overflow-x:hidden; min-height:100vh;
+  background:radial-gradient(1100px 480px at 78% -12%,var(--bg2),transparent 60%),
+             radial-gradient(800px 460px at -8% 6%,var(--chip),transparent 55%),
+             linear-gradient(160deg,var(--bg1),var(--bg2));
+}
+.deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sun{position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:170px;height:170px;border-radius:50%;
+  background:radial-gradient(circle at 50% 60%,var(--sun),#ffe7a0 65%,transparent 70%);opacity:.85}
+.star{position:absolute;font-size:18px;opacity:.8;animation:tw 3.5s ease-in-out infinite}
+.cheer{position:absolute;font-size:24px;opacity:.85;animation:rise 10s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.3;transform:scale(.9)}50%{opacity:.95;transform:scale(1.15)}}
+@keyframes rise{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-18px) rotate(6deg)}}
+.anim-off .star,.anim-off .cheer{animation:none!important}
+.wrap{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:22px 16px 60px}
+header.top{text-align:center;padding:14px 0 6px}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:26px;color:var(--accent);text-shadow:0 2px 0 rgba(255,255,255,.5)}
+.brand-tag{margin-top:4px;font-size:12.5px;color:var(--sub);font-weight:700}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 4px}
+.tg{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;color:var(--sub);cursor:pointer;user-select:none}
+.tg input{accent-color:var(--accent)}
+.seg{display:inline-flex;background:var(--card);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 12px;font-weight:800;font-size:12.5px;color:var(--sub);cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 10px 28px var(--shadow)}
+h2.sec{font-size:16px;margin:2px 0 12px;color:var(--accent);display:flex;align-items:center;gap:8px}
+label{display:block;font-weight:800;font-size:13px;margin:10px 0 4px;color:var(--ink)}
+.opt{color:var(--sub);font-size:11px;margin-left:4px;font-weight:600}
+input[type=text],input[type=number],textarea,select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--card)}
+textarea{min-height:60px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+.scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sc{border:2px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;cursor:pointer;background:var(--card);transition:.15s}
+.sc:hover{transform:translateY(-2px)}
+.sc.on{border-color:var(--accent);background:var(--chip);box-shadow:0 6px 16px var(--shadow)}
+.sc .emo{font-size:26px;display:block}
+.sc .lab{display:block;font-weight:900;font-size:13px;margin-top:3px}
+.sc .sub{display:block;font-size:10.5px;color:var(--sub);margin-top:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;color:var(--sub);background:var(--card);cursor:pointer;user-select:none}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn-primary{background:var(--accent);color:#fff;border:0;border-radius:14px;padding:12px 20px;font-weight:900;font-size:15px;cursor:pointer}
+.btn-primary:hover{filter:brightness(1.05)}
+.btn-ghost{background:var(--card);border:2px solid var(--line);color:var(--sub);border-radius:12px;padding:9px 14px;font-weight:800;cursor:pointer}
+.btn-pdf{background:var(--leaf);color:#fff;border:0;border-radius:12px;padding:9px 14px;font-weight:800;cursor:pointer}
+.btn-sm{font-size:12.5px;padding:8px 12px}
+.howto-card summary{cursor:pointer;font-weight:900;color:var(--accent)}
+.ai-box{border:2px dashed var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.ai-note{font-size:12px;color:var(--sub);margin:0 0 8px}
+#output{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;overflow:auto}
+#output h3{border-left:6px solid var(--accent);padding-left:10px;color:var(--accent);margin:18px 0 8px}
+#output h4{color:var(--leaf);margin:14px 0 6px}
+#output table{border-collapse:collapse;width:100%;margin:8px 0}
+#output th,#output td{border:1px solid var(--line);padding:6px 9px;font-size:13.5px;text-align:left}
+#output th{background:var(--chip)}
+#output blockquote{margin:8px 0;padding:10px 14px;background:var(--chip);border-radius:10px;color:var(--ink);font-weight:700;border-left:5px solid var(--accent)}
+#output ul,#output ol{margin:6px 0;padding-left:22px}
+#output li{margin:4px 0}
+.badge{display:inline-block;background:var(--chip);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:800;margin-left:8px}
+.self{position:fixed;right:10px;bottom:10px;z-index:5;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:800;box-shadow:0 6px 16px var(--shadow)}
+.self.ok{color:var(--leaf)} .self.ng{color:#d33}
+.foot{text-align:center;color:var(--sub);font-size:12px;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--card);padding:10px 18px;border-radius:999px;font-weight:800;font-size:13px;z-index:9;transition:.25s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.uu{color:var(--accent);font-weight:900}
+.mascot-wrap{display:flex;justify-content:center;margin:2px 0 -2px}
+.mascot{width:92px;height:92px;overflow:visible;filter:drop-shadow(0 6px 10px var(--shadow))}
+.m-bob{transform-box:fill-box;transform-origin:50% 90%;animation:mbob 2.6s ease-in-out infinite}
+.m-ear{transform-box:fill-box;transform-origin:50% 100%;animation:mear 2.6s ease-in-out infinite}
+.m-armR{transform-box:fill-box;transform-origin:78% 70%;animation:marm 2.6s ease-in-out infinite}
+.m-flag{transform-box:fill-box;transform-origin:0% 100%;animation:mflag 1.8s ease-in-out infinite}
+@keyframes mbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes mear{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-7deg)}}
+@keyframes marm{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-10deg)}}
+@keyframes mflag{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(7deg)}}
+.anim-off .m-bob,.anim-off .m-ear,.anim-off .m-armR,.anim-off .m-flag{animation:none!important}
+@media(max-width:560px){.scenes{grid-template-columns:repeat(2,1fr)}.brand{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="deco" id="deco"><div class="sun"></div></div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="mascot-wrap">
+      <svg class="mascot" id="mascot" viewBox="0 0 120 120" role="img" aria-label="フィリピン民族衣装で応援するうさうさ">
+        <g class="m-bob">
+          <!-- 後ろの旗（左手側） -->
+          <g class="m-flag">
+            <rect x="20" y="30" width="2.4" height="34" rx="1" fill="#9A6A4A"/>
+            <g transform="translate(22.4,30)">
+              <rect x="0" y="0" width="22" height="14" fill="#0038A8"/>
+              <rect x="0" y="7" width="22" height="7" fill="#CE1126"/>
+              <path d="M0 0 L12 7 L0 14 Z" fill="#fff"/>
+              <circle cx="4.2" cy="7" r="2.1" fill="#FCD116"/>
+            </g>
+          </g>
+          <!-- 耳 -->
+          <g class="m-ear">
+            <ellipse cx="50" cy="30" rx="6.5" ry="20" fill="#fff" stroke="#F1CBAA" stroke-width="1.5" transform="rotate(-10 50 50)"/>
+            <ellipse cx="50" cy="30" rx="2.8" ry="12" fill="#FFD4E0" transform="rotate(-10 50 50)"/>
+            <ellipse cx="70" cy="30" rx="6.5" ry="20" fill="#fff" stroke="#F1CBAA" stroke-width="1.5" transform="rotate(9 70 50)"/>
+            <ellipse cx="70" cy="30" rx="2.8" ry="12" fill="#FFD4E0" transform="rotate(9 70 50)"/>
+          </g>
+          <!-- バタフライスリーブ（テルノ） -->
+          <path d="M42 78 C28 64 30 58 40 60 C44 61 46 70 47 76 Z" fill="#FFB067" stroke="#E0A21B" stroke-width="1.2"/>
+          <path d="M78 78 C92 64 90 58 80 60 C76 61 74 70 73 76 Z" fill="#FFB067" stroke="#E0A21B" stroke-width="1.2"/>
+          <!-- ドレス本体 -->
+          <path d="M46 74 L74 74 L84 110 L36 110 Z" fill="#FF5DA2" stroke="#E0A21B" stroke-width="1.4"/>
+          <path d="M40 104 L80 104" stroke="#FCD116" stroke-width="3" fill="none"/>
+          <path d="M60 74 L60 110" stroke="#E0A21B" stroke-width="1" opacity="0.5"/>
+          <!-- 腕（応援・右手は旗、左手はバンザイ） -->
+          <g class="m-armR">
+            <rect x="74" y="44" width="6" height="22" rx="3" fill="#fff" stroke="#F1CBAA" stroke-width="1.3" transform="rotate(28 77 60)"/>
+            <circle cx="86" cy="42" r="4.2" fill="#fff" stroke="#F1CBAA" stroke-width="1.3"/>
+          </g>
+          <rect x="40" y="44" width="6" height="22" rx="3" fill="#fff" stroke="#F1CBAA" stroke-width="1.3" transform="rotate(-26 43 60)"/>
+          <circle cx="32" cy="42" r="4.2" fill="#fff" stroke="#F1CBAA" stroke-width="1.3"/>
+          <!-- 頭 -->
+          <circle cx="60" cy="58" r="19" fill="#fff" stroke="#F1CBAA" stroke-width="1.6"/>
+          <circle cx="53.5" cy="56" r="2.4" fill="#3A2A1E"/>
+          <circle cx="66.5" cy="56" r="2.4" fill="#3A2A1E"/>
+          <ellipse cx="49" cy="62" rx="3" ry="2" fill="#FFB3C7"/>
+          <ellipse cx="71" cy="62" rx="3" ry="2" fill="#FFB3C7"/>
+          <path d="M58 62 Q60 64 62 62" stroke="#C77" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+          <circle cx="60" cy="60.5" r="1.5" fill="#FF8FB1"/>
+          <!-- 髪飾り（サンパギータ風） -->
+          <circle cx="74" cy="46" r="2.6" fill="#fff" stroke="#FCD116" stroke-width="1"/>
+          <circle cx="74" cy="46" r="0.9" fill="#FCD116"/>
+        </g>
+      </svg>
+    </div>
+    <div class="brand">🌅 うさうさ研修工房 🐰</div>
+    <div class="brand-tag">新卒応援フレーズジェネレーター ／ Sigla Edition v1.3【PRO】</div>
+    <div class="toolbar">
+      <div class="seg" id="themeSeg">
+        <button data-t="sunrise" class="on">🌅 朝焼け</button>
+        <button data-t="star">⭐ 星空</button>
+        <button data-t="rainbow">🌈 にじ</button>
+      </div>
+      <label class="tg"><input type="checkbox" id="animToggle" checked> ✨ 動き</label>
+      <label class="tg"><input type="checkbox" id="apiToggle"> 🤖 API</label>
+      <label class="tg"><input type="checkbox" id="metaToggle"> 📝 履歴</label>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2 class="sec">🌟 どんな場面？</h2>
+    <div class="scenes" id="scenes">
+      <div class="sc on" data-h="morning"><span class="emo">🌅</span><span class="lab">朝のひとこと</span><span class="sub">朝会・スタート</span></div>
+      <div class="sc" data-h="stuck"><span class="emo">🔥</span><span class="lab">つまずいた時</span><span class="sub">励まし・伴走</span></div>
+      <div class="sc" data-h="exam"><span class="emo">⭐</span><span class="lab">試験前</span><span class="sub">LPIC等・本番前</span></div>
+      <div class="sc" data-h="closing"><span class="emo">🌙</span><span class="lab">1日の締め</span><span class="sub">ねぎらい</span></div>
+      <div class="sc" data-h="unsure"><span class="emo">🌱</span><span class="lab">自信が持てない</span><span class="sub">不安・自己肯定</span></div>
+      <div class="sc" data-h="win"><span class="emo">🎉</span><span class="lab">できた時</span><span class="sub">称賛・小さな成功</span></div>
+      <div class="sc" data-h="keep"><span class="emo">🪴</span><span class="lab">継続をほめる</span><span class="sub">毎日の積み重ね</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="sec">🐰 ととのえる</h2>
+    <label>相手の名前 <span class="opt">任意・「今日の一句」に付きます</span></label>
+    <input type="text" id="who" placeholder="例）田中">
+    <label>状況メモ <span class="opt">任意・声かけの参考に</span></label>
+    <textarea id="memo" placeholder="例）昨日のシェルスクリプト課題で苦戦中。少し落ち込み気味。"></textarea>
+    <label>出す数 <span class="opt">3〜8</span></label>
+    <input type="number" id="count" min="3" max="8" value="5">
+    <label>重視ポイント <span class="opt">任意・複数可</span></label>
+    <div class="chips" id="focus">
+      <div class="chip" data-f="成長">成長</div>
+      <div class="chip" data-f="安心">安心</div>
+      <div class="chip" data-f="ユーモア">ユーモア</div>
+      <div class="chip" data-f="具体性">具体性</div>
+    </div>
+    <label style="margin-top:12px">ファイル名 <span class="opt">任意・空欄なら日時を自動</span></label>
+    <input type="text" id="fname" placeholder="例）朝会フレーズ_田中">
+    <div id="fnamePrev" style="font-size:11.5px;color:var(--sub);margin-top:4px"></div>
+
+    <div class="btnrow" style="margin-top:18px">
+      <button class="btn-primary" id="genBtn">🌅 フレーズを出す</button>
+      <button class="btn-ghost btn-sm" id="rerollBtn">🎲 もう一回</button>
+      <button class="btn-ghost btn-sm" id="clearBtn">クリア</button>
+    </div>
+    <div id="quickActions" class="btnrow" style="display:none;margin-top:14px;padding-top:14px;border-top:2px dashed var(--line)">
+      <span style="font-weight:900;color:var(--accent);align-self:center">⬇ ダウンロード：</span>
+      <button class="btn-primary btn-sm" id="qAll">📦 一式</button>
+      <button class="btn-ghost btn-sm" id="qCopy">📋 コピー（Notion貼付）</button>
+      <button class="btn-ghost btn-sm" id="qMd">.md</button>
+      <button class="btn-ghost btn-sm" id="qCsv">CSV</button>
+      <button class="btn-ghost btn-sm" id="qTxt">メモ(.txt)</button>
+      <button class="btn-pdf btn-sm" id="qPdf">🖨 PDF</button>
+    </div>
+
+    <details class="ai-box" id="aiBox" style="display:none">
+      <summary style="font-weight:900;color:var(--accent);cursor:pointer">🤖 AIで追加（API: あり）</summary>
+      <p class="ai-note" style="margin-top:8px">ヘッダーの「🤖 API」をONにすると使えます。既定は<b>なし（オフライン）</b>で本体は完結。claude.ai のアーティファクト内なら内蔵APIで動作（キー不要）。下のキー欄は任意で<b>メモリ上のみ・保存しません</b>。</p>
+      <input type="password" id="apiKey" placeholder="（任意）APIキー / 空欄なら claude.ai 内蔵を使用" autocomplete="off" style="margin-bottom:10px">
+      <button class="btn-pdf btn-sm" id="aiBtn">✨ AIで追加フレーズ</button>
+      <button class="btn-pdf btn-sm" id="aiSparBtn">🌸 やさしさチェック</button>
+      <div id="aiStatus" style="font-size:12.5px;color:var(--sub);margin-top:8px"></div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2 class="sec">📕 フレーズ集ハンドブック</h2>
+    <p style="font-size:13px;color:var(--sub);margin:0 0 10px">全場面のフレーズを一冊に。研修の手元資料・配布用にどうぞ（全<span id="hbCount">—</span>フレーズ・7場面／バリエーション・声かけのヒント付き）。</p>
+    <div class="btnrow">
+      <button class="btn-primary btn-sm" id="hbShow">📕 ハンドブックを表示</button>
+      <button class="btn-ghost btn-sm" id="hbMd">⬇ md</button>
+      <button class="btn-ghost btn-sm" id="hbCsv">CSV</button>
+      <button class="btn-pdf btn-sm" id="hbPdf">🖨 PDF</button>
+      <button class="btn-primary btn-sm" id="hbAll">📦 一式</button>
+    </div>
+  </section>
+
+  <details class="card howto-card" id="howtoCard" open>
+    <summary>📖 使い方（3ステップ）</summary>
+    <ol style="margin:10px 0 0;padding-left:20px">
+      <li><b>えらぶ</b>：場面を選ぶ（朝会／つまずき／試験前／締め／不安／成功）</li>
+      <li><b>ととのえる</b>：相手の名前・状況メモ・出す数を入れる（任意）</li>
+      <li><b>出す</b>：📋コピーして朝会・Slack・声かけに。🎲もう一回で違う組み合わせ</li>
+    </ol>
+    <p style="margin:10px 0 0;font-size:12.5px;color:var(--sub)">🫶 励ましは“プレッシャー”にしないのがコツ。つらさが続くときは、まず聞く・休む・相談を。</p>
+  </details>
+
+  <section class="card" id="outputCard" style="display:none">
+    <h2 class="sec">🌟 できあがり <span class="badge" id="metaBadge"></span>
+      <span style="margin-left:auto;display:inline-flex;gap:8px">
+        <button class="btn-ghost btn-sm" id="copyBtn">📋 コピー</button>
+        <button class="btn-ghost btn-sm" id="dlMd">.md</button>
+        <button class="btn-ghost btn-sm" id="dlCsv">CSV</button>
+        <button class="btn-ghost btn-sm" id="dlTxt">メモ</button>
+        <button class="btn-ghost btn-sm" id="dlHtml">.html</button>
+        <button class="btn-pdf btn-sm" id="pdfBtn">🖨 PDF</button>
+        <button class="btn-primary btn-sm" id="dlAll">📦 一式</button>
+      </span>
+    </h2>
+    <div id="output"></div>
+  </section>
+
+  <p class="foot"><span class="uu">うさうさ研修工房</span> 🌅🐰 新卒応援フレーズジェネレーター v1.3【PRO】 ／ 単一HTML・オフライン・外部依存なし<br>
+  人ではなく仕組み ／ 心理的安全 ／ 面白きこともなき世を面白く</p>
+</div>
+
+<div class="self" id="selfBadge">セルフテスト…</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 装飾 ===== */
+(function(){var d=document.getElementById("deco");if(!d)return;
+  var st=["⭐","✨","🌟","💫"],ch=["📣","🎉","💪","🔥","🌅","🐰","🌈","🙌"];
+  for(var i=0;i<12;i++){var s=document.createElement("div");s.className="star";s.textContent=st[i%st.length];
+    s.style.left=(5+i*8)+"%";s.style.top=(8+(i%6)*15)+"%";s.style.animationDelay=(i*0.4)+"s";s.style.fontSize=(12+(i%3)*6)+"px";d.appendChild(s);}
+  for(var j=0;j<8;j++){var c=document.createElement("div");c.className="cheer";c.textContent=ch[j%ch.length];
+    c.style.left=(8+j*11)+"%";c.style.top=(55+(j%3)*13)+"%";c.style.animationDelay=(j*0.7)+"s";c.style.fontSize=(20+(j%3)*6)+"px";d.appendChild(c);}
+})();
+
+/* ===== 小道具 ===== */
+function val(id){var e=document.getElementById(id);return e?e.value:"";}
+function esc(s){return String(s).replace(/[<>&"]/g,function(c){return {"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c];});}
+function pad(n){return (n<10?"0":"")+n;}
+function today(){var d=new Date();return d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate());}
+function nowHM(){var d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes());}
+function stamp(){var d=new Date();return ""+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"_"+pad(d.getHours())+pad(d.getMinutes());}
+
+/* ===== フレーズ・バンク（健全・心理的安全重視） ===== */
+var SCENE_EMO={morning:"🌅",stuck:"🔥",exam:"⭐",closing:"🌙",unsure:"🌱",win:"🎉",keep:"🪴"};
+var SCENE_TITLE={morning:"朝のひとこと 応援フレーズ",stuck:"つまずいた時の 応援フレーズ",exam:"試験前の 応援フレーズ",closing:"1日の締め 応援フレーズ",unsure:"自信が持てない時の 応援フレーズ",win:"できた時の 称賛フレーズ",keep:"学習を続けていることへの 称賛フレーズ"};
+var SCENE_INTRO={
+  morning:"一日のはじまりに。肩の力を抜いて、半歩からいきましょう。",
+  stuck:"詰まるのは普通のこと。責めずに、一緒に切り分けていきます。",
+  exam:"本番前に。ここまで積み上げた時間は、ちゃんと味方です。",
+  closing:"今日のおわりに。できたことを、ひとつ思い出して。",
+  unsure:"不安なときに。比べる相手は、昨日の自分だけで大丈夫。",
+  win:"うまくいったときに。その一歩を、しっかり喜びましょう。",
+  keep:"続けていること自体が、いちばんすごい。毎日の積み重ねをほめましょう。"};
+var SCENE_TIP={
+  morning:"朝会は短く・前向きに。完璧より「今日のゴールを1つ」だけ共有すると動きやすい。",
+  stuck:"まず「どこまで動いた？」と一緒に確認。原因を切り分けるほど不安は小さくなる。",
+  exam:"直前に新しいことを詰め込みすぎない。深呼吸と「いつも通り」を合言葉に。",
+  closing:"「できたこと1つ」を言語化して締めると、自己効力感が積み上がる。",
+  unsure:"アドバイスより先に、まず気持ちを受け止める。「そう感じるよね」から。",
+  win:"成功は具体的に褒める。「○○を自力で解けたのが素晴らしい」と行動を言葉に。",
+  keep:"結果ではなく“続けた行動”をほめる。「毎日触れているのが本当にすごい」と過程を言葉に。"};
+var SCENE_BANK={
+  morning:[
+    "今日はゆっくりでも、半歩でも前へ。それで十分です。",
+    "わからないことは“伸びしろ”。今日も一緒に見つけましょう。",
+    "完璧じゃなくて大丈夫。まず手を動かすところから。",
+    "昨日の自分より、ほんの少し。それを積めば十分大きい。",
+    "質問は最強のスキル。今日もどんどん聞いてくださいね。",
+    "コマンドを1つ覚えたら、もう昨日できなかったこと。",
+    "肩の力を抜いていきましょう。緊張はやる気の裏返し。",
+    "今日のゴールは“ひとつ理解する”。小さくていい。",
+    "巻き戻せるのがLinuxのいいところ。安心して触ってOK。",
+    "朝の一歩、踏み出せた時点でもう前進です。"],
+  stuck:[
+    "エラーは敵じゃなく、ヒントをくれる先生です。",
+    "ここで止まれたのは、ちゃんと考えている証拠。",
+    "“わからない”を言葉にできた時点で、半分は解けています。",
+    "一緒に切り分けましょう。まずどこまで動いたか見てみよう。",
+    "詰まるのは普通のこと。先輩エンジニアも毎日詰まっています。",
+    "焦らなくて大丈夫。手順を1つずつ戻せば原因に着きます。",
+    "うまくいかない方法が1つ分かった、と思うと少し前進。",
+    "人ではなく仕組みのせい。あなたが悪いわけじゃない。",
+    "5分悩んだら聞く、でOK。抱え込まないのが上達のコツ。",
+    "いったん深呼吸。少し休んでから戻ってきましょう。"],
+  exam:[
+    "ここまで積み上げた時間は、ちゃんとあなたの味方です。",
+    "全部できなくていい。解ける問題から確実に。",
+    "緊張しているのは、本気で向き合ってきた証拠。",
+    "いつも通りで。練習でできたことは本番でもできます。",
+    "迷ったら一度飛ばして、戻ってくる。時間は配れます。",
+    "結果がどうあれ、学んだ知識は消えません。",
+    "深呼吸ひとつ。準備は思っているより整っています。",
+    "“受かるため”より“出し切るため”。それで十分です。"],
+  closing:[
+    "今日もおつかれさまでした。学び続けた、それだけで立派です。",
+    "できたこと、ひとつ思い出してから帰りましょう。",
+    "今日の“わからない”は、明日の“わかった”のタネです。",
+    "進みが遅く感じても、確実に前へ進んでいます。",
+    "頑張った日ほど、しっかり休むのも仕事のうち。",
+    "今日の自分に、小さく拍手を。",
+    "今日はここまでで花マル。明日は明日の風が吹く。"],
+  unsure:[
+    "できないことが見えるのは、目が肥えてきた証拠です。",
+    "比べる相手は、昨日の自分だけで大丈夫。",
+    "最初はみんな未経験。自分のペースで必ず追いつきます。",
+    "“向いてないかも”は、真剣な人ほど感じるもの。大丈夫。",
+    "文系からエンジニアになった人はたくさん。あなたも途中です。",
+    "自信は後からついてくる。今は“続ける”だけで満点。",
+    "不安なときは、できた小さなことを3つ数えてみましょう。",
+    "つらさが続くときは、無理に前向きにならなくて大丈夫。"],
+  win:[
+    "やりましたね！その一歩、ちゃんと大きな一歩です。",
+    "自分でたどり着けたのが何より素晴らしい。",
+    "いまの“できた”を、ぜひメモに残しておきましょう。",
+    "昨日できなかったことが今日できた。これが成長です。",
+    "ナイスです！その調子で次もいきましょう。",
+    "つまずいてからの“できた”は、価値が二倍です。",
+    "その手応え、忘れないで。自信のもとになります。"],
+  keep:[
+    "毎日続けていること、それがいちばんの才能です。",
+    "派手じゃなくても、続けられる人が最後に伸びます。",
+    "今日も机に向かえた。それだけで立派な一歩です。",
+    "“続ける”は、いちばん難しくて、いちばん価値のあること。",
+    "点が線になってきましたね。積み重ねが効いています。",
+    "飽きずに続けられているのは、ちゃんと向き合えている証拠。",
+    "学ぶ習慣が、もう身についてきています。立派です。",
+    "成長は曲線。いまは根を伸ばしている時期かもしれません。",
+    "休んだ日があっても、また戻ってこられたのがすごい。",
+    "続けた日数は裏切りません。確実にあなたの土台です。",
+    "1週間、1か月と続いたこと、カレンダーで振り返ってみて。",
+    "昨日の自分とちゃんと地続き。その連続が力になります。"]};
+var FOCUS_EXTRA={
+  "ユーモア":{morning:"今日のバグは、明日の笑い話。まずは一杯のコーヒーから。",stuck:"エラーログは長いほどヒント多め。宝の地図だと思って読もう。",exam:"緊張で手が震えても、タイピングはできる。指は正直です。",closing:"今日の脳みそ、よく働きました。ねぎらってあげて。",unsure:"完璧主義はバグの母。8割でリリースしていきましょう。",win:"今のガッツポーズ、心の中でもう一回どうぞ。",keep:"三日坊主の“三日”を何度も繰り返せば、立派な継続です。"},
+  "具体性":{morning:"今日の最初の一手：前回の続きを1行だけ動かしてみる。",stuck:"次の一手：エラーメッセージの最後の1行を声に出して読む。",exam:"次の一手：得意分野から手をつけ、3問解いて流れを作る。",closing:"次の一手：今日できたコマンドを1つノートに書く。",unsure:"次の一手：できたことを3つ、紙に書き出してみる。",win:"次の一手：今のやり方を“手順メモ”にして再現可能に。",keep:"次の一手：続けた日をカレンダーに○。可視化すると続けやすい。"}};
+
+var lastMarkdown="",GEN_COUNT=0;
+function currentScene(){var el=document.querySelector("#scenes .sc.on");return el?el.getAttribute("data-h"):"morning";}
+function clampCount(n){n=parseInt(n,10);if(isNaN(n))n=5;return Math.max(3,Math.min(8,n));}
+
+function collectInput(){
+  var focus=[];document.querySelectorAll("#focus .chip.on").forEach(function(c){focus.push(c.getAttribute("data-f"));});
+  return {scene:currentScene(),name:val("who").trim(),memo:val("memo").trim(),count:clampCount(val("count")),focus:focus};
+}
+function metaBlock(){
+  if(!document.getElementById("metaToggle").checked)return "";
+  return "| 作成者 | 作成日 | 最終更新 |\n|---|---|---|\n| 　 | "+today()+" | "+today()+" "+nowHM()+" |\n\n";
+}
+function header(emo,title,meta){return "# "+emo+" "+title+"\n\n> うさうさ研修工房（Sigla Edition v1.3【PRO】）生成 ／ "+meta+"\n\n"+metaBlock();}
+
+function pick(bank,n,start){var r=[],len=bank.length;n=Math.min(n,len);for(var i=0;i<n;i++)r.push(bank[(start+i)%len]);return r;}
+function genScene(inp){
+  var scene=inp.scene;var bank=SCENE_BANK[scene]||SCENE_BANK.morning;
+  var n=clampCount(inp.count);var emo=SCENE_EMO[scene]||"🌅";
+  var start=((inp.__seed!=null?inp.__seed:GEN_COUNT)%bank.length+bank.length)%bank.length;
+  var picks=pick(bank,n,start);
+  (inp.focus||[]).forEach(function(f){if(FOCUS_EXTRA[f]&&FOCUS_EXTRA[f][scene])picks.push(FOCUS_EXTRA[f][scene]);});
+  var namePfx=inp.name?inp.name+"さん、":"";
+  var m=header(emo,(SCENE_TITLE[scene]||"応援フレーズ"),(inp.name?inp.name+"さんへ":"新卒研修・声かけ"));
+  m+="> "+emo+" "+(SCENE_INTRO[scene]||"")+"\n\n";
+  if(inp.memo)m+="（状況メモ："+inp.memo+"）\n\n";
+  m+="## 🌟 今日の一句\n> "+namePfx+picks[0]+"\n\n";
+  m+="## 📣 フレーズ集（"+picks.length+"個）\n";
+  picks.forEach(function(p){m+="- "+p+"\n";});
+  m+="\n## 🗣 声かけのヒント\n- "+(SCENE_TIP[scene]||"")+"\n\n";
+  m+="## 🪶 やさしさのコツ（言い換えメモ）\n- まず気持ちを受け止めてから。「難しいよね」の一言を先に。\n- 「頑張れ」より「ここまで頑張ってるね」。プレッシャーにしない。\n- 相手のペースを尊重。急かさない。\n\n";
+  if(scene==="stuck"||scene==="unsure"||scene==="exam"){
+    m+="## ⛑ 無理は禁物\n- つらさが続くときは、励ましより“まず聞く”。休む・相談も大切な選択肢です。\n\n";
+  }
+  m+="---\n"+emo+" *Kaya mo 'yan! あなたなら大丈夫。*\n";
+  return m;
+}
+function generateMarkdown(inp){return genScene(inp);}
+
+/* ===== フレーズ集ハンドブック（全場面・全フレーズ） ===== */
+var SCENE_ORDER=["morning","stuck","exam","closing","unsure","win","keep"];
+function countAllPhrases(){var n=0;SCENE_ORDER.forEach(function(s){n+=(SCENE_BANK[s]||[]).length;});return n;}
+function buildHandbook(){
+  var total=countAllPhrases();
+  var m="# 📕 新卒応援フレーズ集ハンドブック\n\n> うさうさ研修工房（Sigla Edition v1.3【PRO】）生成 ／ 全"+total+"フレーズ・"+SCENE_ORDER.length+"場面\n\n"+metaBlock();
+  m+="> 🌅 場面ごとの“声かけフレーズ”を一冊に。朝会・伴走・試験前・ふりかえりに。コピーしてそのまま使えます。\n\n";
+  m+="## 🗂 もくじ\n";
+  SCENE_ORDER.forEach(function(s,i){m+=(i+1)+". "+SCENE_EMO[s]+" "+SCENE_TITLE[s]+"\n";});
+  m+="\n";
+  SCENE_ORDER.forEach(function(s){
+    m+="## "+SCENE_EMO[s]+" "+SCENE_TITLE[s]+"\n";
+    m+="> "+(SCENE_INTRO[s]||"")+"\n\n";
+    (SCENE_BANK[s]||[]).forEach(function(p,i){m+=(i+1)+". "+p+"\n";});
+    var extras=[];
+    if(FOCUS_EXTRA["ユーモア"][s])extras.push("（ユーモア）"+FOCUS_EXTRA["ユーモア"][s]);
+    if(FOCUS_EXTRA["具体性"][s])extras.push("（具体性）"+FOCUS_EXTRA["具体性"][s]);
+    if(extras.length){m+="\n**バリエーション**\n";extras.forEach(function(e){m+="- "+e+"\n";});}
+    m+="\n**声かけのヒント**："+(SCENE_TIP[s]||"")+"\n\n";
+  });
+  m+="## 🪶 やさしさのコツ（共通）\n- まず気持ちを受け止めてから。「難しいよね」の一言を先に。\n- 「頑張れ」より「ここまで頑張ってるね」。プレッシャーにしない。\n- 相手のペースを尊重。急かさない。\n\n";
+  m+="## ⛑ 無理は禁物（共通）\n- つらさが続くときは、励ましより“まず聞く”。休む・相談も大切な選択肢です。\n\n";
+  m+="---\n🌅 *Kaya natin 'to! 一緒にいこう。*\n";
+  return m;
+}
+var EXPORT_BASE=null;
+function showHandbook(){EXPORT_BASE="応援フレーズ集ハンドブック";renderOutput(buildHandbook());toast("ハンドブックを表示しました 📕");}
+function hbExport(fn){EXPORT_BASE="応援フレーズ集ハンドブック";renderOutput(buildHandbook());fn();}
+
+/* ===== Markdown → HTML ===== */
+function inlineMd(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");}
+function mdToHtml(md){var L=md.split(/\n/),h="",i=0;
+  while(i<L.length){var ln=L[i];
+    if(/^\|/.test(ln)&&/^\|[\s:|-]+\|?$/.test(L[i+1]||"")){
+      var head=ln.split("|").slice(1,-1).map(function(s){return s.trim();});i+=2;var rows=[];
+      while(i<L.length&&/^\|/.test(L[i])){rows.push(L[i].split("|").slice(1,-1).map(function(s){return s.trim();}));i++;}
+      h+="<table><thead><tr>"+head.map(function(x){return "<th>"+inlineMd(x)+"</th>";}).join("")+"</tr></thead><tbody>";
+      rows.forEach(function(r){h+="<tr>"+r.map(function(c){return "<td>"+inlineMd(c)+"</td>";}).join("")+"</tr>";});
+      h+="</tbody></table>";continue;}
+    if(/^### /.test(ln)){h+="<h4>"+inlineMd(ln.slice(4))+"</h4>";i++;continue;}
+    if(/^## /.test(ln)){h+="<h3>"+inlineMd(ln.slice(3))+"</h3>";i++;continue;}
+    if(/^# /.test(ln)){h+="<h2 style='color:var(--accent)'>"+inlineMd(ln.slice(2))+"</h2>";i++;continue;}
+    if(/^> /.test(ln)){h+="<blockquote>"+inlineMd(ln.slice(2))+"</blockquote>";i++;continue;}
+    if(/^---/.test(ln)){h+="<hr>";i++;continue;}
+    if(/^[-*] /.test(ln)){var items=[];while(i<L.length&&/^[-*] /.test(L[i])){items.push(inlineMd(L[i].replace(/^[-*] /,"")));i++;}
+      h+="<ul>"+items.map(function(x){return "<li>"+x+"</li>";}).join("")+"</ul>";continue;}
+    if(/^\d+\. /.test(ln)){var oi=[];while(i<L.length&&/^\d+\. /.test(L[i])){oi.push(inlineMd(L[i].replace(/^\d+\.\s*/,"")));i++;}
+      h+="<ol>"+oi.map(function(x){return "<li>"+x+"</li>";}).join("")+"</ol>";continue;}
+    if(ln.trim()===""){i++;continue;}
+    h+="<p>"+inlineMd(ln)+"</p>";i++;}
+  return h;}
+
+/* ===== Markdown → CSV（スキーマ準拠） ===== */
+function mdToCsv(md){var q=function(s){s=String(s).replace(/\*\*(.+?)\*\*/g,"$1");return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+  var L=md.split(/\n/),out=[],i=0,section="",buf=[];
+  var flush=function(){if(!buf.length)return;out.push(q("【"+(section||"項目")+"】"));out.push("区分,項目,チェック");
+    buf.forEach(function(it){out.push([q(section||"項目"),q(it.t),q(it.c)].join(","));});out.push("");buf=[];};
+  while(i<L.length){var ln=L[i];
+    if(/^#{1,3} /.test(ln)){flush();section=ln.replace(/^#{1,3} /,"").trim();i++;continue;}
+    if(/^\|/.test(ln)&&/^\|[\s:|-]+\|?$/.test(L[i+1]||"")){flush();
+      out.push(q("【"+(section||"表")+"】"));
+      out.push(L[i].split("|").slice(1,-1).map(function(c){return q(c.trim());}).join(","));i+=2;
+      while(i<L.length&&/^\|/.test(L[i])){out.push(L[i].split("|").slice(1,-1).map(function(c){return q(c.trim());}).join(","));i++;}
+      out.push("");continue;}
+    if(/^\d+\. /.test(ln)){buf.push({t:ln.replace(/^\d+\.\s*/,""),c:""});i++;continue;}
+    if(/^[-*] /.test(ln)){var t=ln.replace(/^[-*] /,""),c="";
+      if(/^\[ \]/.test(t)){c="未";t=t.replace(/^\[ \]\s*/,"");}else if(/^\[x\]/i.test(t)){c="済";t=t.replace(/^\[x\]\s*/i,"");}
+      buf.push({t:t,c:c});i++;continue;}
+    i++;}
+  flush();return out.join("\r\n").replace(/(\r\n)+$/,"");}
+
+/* ===== Markdown → メモ(.txt) ===== */
+function mdToText(md){return md.split(/\n/).map(function(ln){
+    if(/^### /.test(ln))return "  ● "+ln.slice(4);
+    if(/^## /.test(ln))return "■ "+ln.slice(3);
+    if(/^# /.test(ln))return "【"+ln.slice(2)+"】";
+    if(/^> /.test(ln))return "» "+ln.slice(2);
+    if(/^---/.test(ln))return "------------------------------";
+    return ln.replace(/^[-*] /,"  ・ ");
+  }).join("\r\n").replace(/\*\*(.+?)\*\*/g,"$1");}
+
+/* ===== 出力・ファイル ===== */
+function buildFilename(ext){var custom=val("fname").trim();
+  var base=custom?custom.replace(/[\\/:*?"<>|]+/g,"_"):((EXPORT_BASE||("応援フレーズ_"+currentScene()))+"_"+stamp());
+  return base+ext;}
+function refreshFnamePreview(){var p=document.getElementById("fnamePrev");if(p)p.textContent="保存名の例： "+buildFilename(".md");}
+function download(fn,text,mime){var b=new Blob([text],{type:mime});var u=URL.createObjectURL(b);
+  var a=document.createElement("a");a.href=u;a.download=fn;a.click();setTimeout(function(){URL.revokeObjectURL(u);},1000);}
+function fullHtmlDoc(){return "<!DOCTYPE html><html lang='ja'><head><meta charset='UTF-8'><title>"+esc(buildFilename(""))+"</title>"+
+  "<style>body{font-family:'Hiragino Maru Gothic ProN','Yu Gothic UI',sans-serif;max-width:780px;margin:28px auto;padding:0 18px;color:#3A2A1E;line-height:1.8}"+
+  "h2{color:#FF7A3C}h3{border-left:6px solid #FF7A3C;padding-left:10px}blockquote{background:#FFEBD8;border-left:5px solid #FF7A3C;border-radius:10px;padding:10px 14px;font-weight:700}</style></head>"+
+  "<body>"+mdToHtml(lastMarkdown)+"</body></html>";}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("show");},1900);}
+function renderOutput(md){lastMarkdown=md;document.getElementById("output").innerHTML=mdToHtml(md);
+  var card=document.getElementById("outputCard");card.style.display="block";
+  var qa=document.getElementById("quickActions");if(qa)qa.style.display="flex";
+  document.getElementById("metaBadge").textContent=(SCENE_EMO[currentScene()]||"")+" 生成";
+  refreshFnamePreview();if(card.scrollIntoView)card.scrollIntoView({behavior:"smooth",block:"start"});}
+function doGenerate(){EXPORT_BASE=null;GEN_COUNT++;renderOutput(generateMarkdown(collectInput()));toast("フレーズを出しました 🌅");}
+
+/* ===== エクスポート ===== */
+function needGen(){if(!lastMarkdown){toast("先に出してね");return false;}return true;}
+function expPdf(){if(!needGen())return;var o=document.title;document.title=buildFilename("");if(window.print)window.print();setTimeout(function(){document.title=o;},800);}
+function expCopy(){if(!needGen())return;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastMarkdown).then(function(){toast("コピーしました 📋 Notionに貼ると自動変換");},function(){toast("コピー失敗：手動で選択を");});}else{toast("コピー非対応：手動で選択を");}}
+function expMd(){if(!needGen())return;download(buildFilename(".md"),lastMarkdown,"text/markdown;charset=utf-8");toast("保存: "+buildFilename(".md"));}
+function expCsv(){if(!needGen())return;download(buildFilename(".csv"),"\uFEFF"+mdToCsv(lastMarkdown),"text/csv;charset=utf-8");toast("保存: "+buildFilename(".csv"));}
+function expTxt(){if(!needGen())return;download(buildFilename("_メモ.txt"),mdToText(lastMarkdown),"text/plain;charset=utf-8");toast("保存: "+buildFilename("_メモ.txt"));}
+function expHtml(){if(!needGen())return;download(buildFilename(".html"),fullHtmlDoc(),"text/html;charset=utf-8");toast("保存: "+buildFilename(".html"));}
+function expAll(){if(!needGen())return;
+  var set=[[".md",lastMarkdown,"text/markdown;charset=utf-8"],
+    [".csv","\uFEFF"+mdToCsv(lastMarkdown),"text/csv;charset=utf-8"],
+    ["_メモ.txt",mdToText(lastMarkdown),"text/plain;charset=utf-8"],
+    [".html",fullHtmlDoc(),"text/html;charset=utf-8"]];
+  set.forEach(function(f,i){setTimeout(function(){download(buildFilename(f[0]),f[1],f[2]);},i*350);});
+  toast("📦 一式を保存中… PDFは🖨から");}
+
+/* ===== AI ===== */
+function aiCall(kind){var status=document.getElementById("aiStatus");
+  if(!document.getElementById("apiToggle").checked){status.textContent="🤖 API は『なし』です。ヘッダーの「🤖 API」をONにしてください。";return;}
+  if(!lastMarkdown){status.textContent="先に出してください。";return;}
+  var inp=collectInput();
+  var prompts={
+    enrich:"あなたは新卒研修に寄り添うメンターです。次の場面の新人へ贈る、健全で前向きな応援フレーズを日本語で3つだけ、簡潔に。プレッシャーや精神論の押し付けは避け、努力や過程を認める言い回しで。前置き不要、箇条書きのみ。\n\n場面："+(SCENE_TITLE[inp.scene]||inp.scene)+"\n相手："+(inp.name||"新人受講生")+"\n状況："+(inp.memo||"特になし"),
+    spar:"あなたは産業カウンセリングに詳しいレビュアーです。次のお応援フレーズが『プレッシャーになっていないか／追い込んでいないか』を時短でチェック。日本語で各2〜3個まで簡潔に：①言い換えた方がよい表現 ②気持ちを受け止める一言の追加案 ③相手が本当につらい時の配慮。前置き不要。\n\n場面："+(SCENE_TITLE[inp.scene]||inp.scene)};
+  var heads={enrich:"## ✨ AIからの追加フレーズ",spar:"## 🌸 AI やさしさチェック"};
+  status.textContent=(kind==="spar"?"🌸 チェック中…":"✨ 追加中…");
+  var key=(val("apiKey")||"").trim();
+  var headers={"Content-Type":"application/json"};
+  if(key){headers["x-api-key"]=key;headers["anthropic-version"]="2023-06-01";headers["anthropic-dangerous-direct-browser-access"]="true";}
+  fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:headers,
+    body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:prompts[kind]}]})})
+   .then(function(res){if(!res.ok)throw new Error("HTTP "+res.status);return res.json();})
+   .then(function(data){var text=(data.content||[]).filter(function(b){return b.type==="text";}).map(function(b){return b.text;}).join("\n").trim();
+     if(!text)throw new Error("空の応答");
+     renderOutput(lastMarkdown+"\n\n"+heads[kind]+"\n\n"+text+"\n");status.textContent="✅ 反映しました。";})
+   .catch(function(err){status.textContent="⚠ AI機能は claude.ai のアーティファクト内のみ（単体保存時は無効）。本体はそのまま使えます。["+err.message+"]";});}
+
+/* ===== イベント ===== */
+function bindEvents(){
+  document.querySelectorAll("#scenes .sc").forEach(function(t){t.addEventListener("click",function(){
+    document.querySelectorAll("#scenes .sc").forEach(function(x){x.classList.remove("on");});t.classList.add("on");refreshFnamePreview();});});
+  document.querySelectorAll("#focus .chip").forEach(function(c){c.addEventListener("click",function(){c.classList.toggle("on");});});
+  document.querySelectorAll("#themeSeg button").forEach(function(b){b.addEventListener("click",function(){
+    document.querySelectorAll("#themeSeg button").forEach(function(x){x.classList.remove("on");});b.classList.add("on");
+    var t=b.getAttribute("data-t");if(t==="sunrise")document.body.removeAttribute("data-theme");else document.body.setAttribute("data-theme",t);});});
+  document.getElementById("animToggle").addEventListener("change",function(e){document.body.classList.toggle("anim-off",!e.target.checked);});
+  document.getElementById("apiToggle").addEventListener("change",function(e){document.getElementById("aiBox").style.display=e.target.checked?"block":"none";});
+  document.getElementById("metaToggle").addEventListener("change",function(){if(lastMarkdown)doGenerate();});
+  ["fname","who","count"].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener("input",refreshFnamePreview);});
+  document.getElementById("genBtn").addEventListener("click",doGenerate);
+  document.getElementById("rerollBtn").addEventListener("click",function(){if(!lastMarkdown){doGenerate();return;}doGenerate();});
+  document.getElementById("clearBtn").addEventListener("click",function(){
+    ["who","memo","fname"].forEach(function(id){var e=document.getElementById(id);if(e)e.value="";});
+    document.getElementById("count").value="5";
+    document.querySelectorAll("#focus .chip.on").forEach(function(c){c.classList.remove("on");});
+    lastMarkdown="";document.getElementById("output").innerHTML="";
+    document.getElementById("outputCard").style.display="none";
+    document.getElementById("quickActions").style.display="none";refreshFnamePreview();toast("クリアしました");});
+  var BIND=[["pdfBtn",expPdf],["qPdf",expPdf],["copyBtn",expCopy],["qCopy",expCopy],
+    ["dlMd",expMd],["qMd",expMd],["dlCsv",expCsv],["qCsv",expCsv],["dlTxt",expTxt],["qTxt",expTxt],
+    ["dlHtml",expHtml],["dlAll",expAll],["qAll",expAll]];
+  BIND.forEach(function(p){var el=document.getElementById(p[0]);if(el)el.addEventListener("click",p[1]);});
+  document.getElementById("aiBtn").addEventListener("click",function(){aiCall("enrich");});
+  document.getElementById("aiSparBtn").addEventListener("click",function(){aiCall("spar");});
+  var hbShow=document.getElementById("hbShow");if(hbShow)hbShow.addEventListener("click",showHandbook);
+  var hbMd=document.getElementById("hbMd");if(hbMd)hbMd.addEventListener("click",function(){hbExport(expMd);});
+  var hbCsv=document.getElementById("hbCsv");if(hbCsv)hbCsv.addEventListener("click",function(){hbExport(expCsv);});
+  var hbPdf=document.getElementById("hbPdf");if(hbPdf)hbPdf.addEventListener("click",function(){hbExport(expPdf);});
+  var hbAll=document.getElementById("hbAll");if(hbAll)hbAll.addEventListener("click",function(){hbExport(expAll);});
+  var hc=document.getElementById("hbCount");if(hc)hc.textContent=String(countAllPhrases());
+}
+
+/* ===== セルフテスト ===== */
+function runSelfTests(){var tests=[];var T=function(n,f){try{tests.push({name:n,ok:!!f()});}catch(e){tests.push({name:n,ok:false,err:e.message});}};
+  T("日付フォーマット",function(){return /^\d{4}\/\d{2}\/\d{2}$/.test(today());});
+  T("ファイル名スタンプ",function(){return /^\d{8}_\d{4}$/.test(stamp());});
+  T("出す数クランプ(3-8)",function(){return clampCount(1)===3&&clampCount(99)===8&&clampCount("x")===5&&clampCount(6)===6;});
+  T("場面7種",function(){return document.querySelectorAll("#scenes .sc").length===7;});
+  T("全場面にバンク6個以上",function(){return ["morning","stuck","exam","closing","unsure","win","keep"].every(function(s){return SCENE_BANK[s]&&SCENE_BANK[s].length>=6;});});
+  T("継続をほめる：過程をほめる文言",function(){var m=genScene({scene:"keep",count:5,focus:[],__seed:0});return m.indexOf("続け")>=0&&m.indexOf("積み重ね")>=0&&m.indexOf("🪴")>=0;});
+  T("pick がN個・循環",function(){var b=["a","b","c"];var r=pick(b,5,2);return r.length===3;});
+  T("生成に今日の一句とフレーズ集",function(){var m=genScene({scene:"morning",count:5,focus:[],__seed:0});return m.indexOf("今日の一句")>=0&&m.indexOf("フレーズ集（5個）")>=0;});
+  T("名前が今日の一句に付く",function(){var m=genScene({scene:"win",count:3,focus:[],name:"田中",__seed:0});return m.indexOf("> 田中さん、")>=0;});
+  T("出す数がフレーズ数に反映",function(){var m=genScene({scene:"closing",count:4,focus:[],__seed:1});return m.indexOf("フレーズ集（4個）")>=0;});
+  T("重視ユーモアで追加",function(){var m=genScene({scene:"morning",count:3,focus:["ユーモア"],__seed:0});return m.indexOf("フレーズ集（4個）")>=0;});
+  T("やさしさのコツ（脱・精神論）",function(){var m=genScene({scene:"stuck",count:3,focus:[],__seed:0});return m.indexOf("プレッシャーにしない")>=0;});
+  T("つらい時の配慮（無理は禁物）",function(){return genScene({scene:"unsure",count:3,focus:[],__seed:0}).indexOf("無理は禁物")>=0&&genScene({scene:"morning",count:3,focus:[],__seed:0}).indexOf("無理は禁物")<0;});
+  T("ルーター genScene",function(){return generateMarkdown({scene:"exam",count:3,focus:[],__seed:0}).indexOf("⭐")>=0;});
+  T("再生成で組合せが変わりうる",function(){var a=genScene({scene:"morning",count:3,focus:[],__seed:0});var b=genScene({scene:"morning",count:3,focus:[],__seed:1});return a!==b;});
+  T("mdToHtml リスト",function(){return mdToHtml("- a\n- b").indexOf("<ul>")>=0;});
+  T("mdToHtml 引用",function(){return mdToHtml("> やあ").indexOf("<blockquote>")>=0;});
+  T("mdToCsv 見出しラベル",function(){var c=mdToCsv("## フレーズ集\n- あ\n- い");return c.indexOf("【フレーズ集】")>=0&&c.indexOf("区分,項目,チェック")>=0&&c.indexOf("あ")>=0;});
+  T("mdToCsv カンマ引用",function(){return mdToCsv("- a,b").indexOf('"a,b"')>=0;});
+  T("mdToText 見出し整形",function(){return mdToText("# T\n## S").indexOf("【T】")>=0&&mdToText("# T\n## S").indexOf("■ S")>=0;});
+  T("ファイル名 任意/サニタイズ",function(){document.getElementById("fname").value="a/b:c";var r=buildFilename(".md")==="a_b_c.md";document.getElementById("fname").value="";return r;});
+  T("ファイル名 空欄で日時",function(){return /_\d{8}_\d{4}\.md$/.test(buildFilename(".md"));});
+  T("XSSエスケープ",function(){return esc("<img src=x>").indexOf("&lt;img")===0;});
+  T("版 v1.3【PRO】 が刻印",function(){var t=document.querySelector(".brand-tag").textContent;return t.indexOf("v1.3")>=0&&t.indexOf("【PRO】")>=0;});
+  T("生成ヘッダーに版",function(){return genScene({scene:"morning",count:3,focus:[],__seed:0}).indexOf("v1.3【PRO】")>=0;});
+  T("ハンドブック：全フレーズ数",function(){return countAllPhrases()>=50;});
+  T("ハンドブック：もくじ＋7場面＋共通注意",function(){var h=buildHandbook();return h.indexOf("もくじ")>=0&&SCENE_ORDER.every(function(s){return h.indexOf(SCENE_TITLE[s])>=0;})&&h.indexOf("無理は禁物（共通）")>=0;});
+  T("ハンドブック：全フレーズを収録",function(){var h=buildHandbook();return SCENE_ORDER.every(function(s){return SCENE_BANK[s].every(function(p){return h.indexOf(p)>=0;});});});
+  T("ハンドブックCSVが見出しラベル付き",function(){var c=mdToCsv(buildHandbook());return (c.match(/【[^】]+】/g)||[]).length>=7&&c.indexOf("区分,項目,チェック")>=0;});
+  T("ハンドブックの保存名ベース",function(){EXPORT_BASE="応援フレーズ集ハンドブック";var ok=/応援フレーズ集ハンドブック_\d{8}_\d{4}\.md$/.test(buildFilename(".md"));EXPORT_BASE=null;return ok;});
+  T("エクスポートボタン一式",function(){return ["dlAll","dlCsv","dlTxt","dlMd","dlHtml","pdfBtn","copyBtn"].every(function(id){return document.getElementById(id);});});
+  T("クイックDLバー存在",function(){return ["qAll","qCopy","qMd","qCsv","qTxt","qPdf"].every(function(id){return document.getElementById(id);});});
+  T("AIボタン（追加/チェック）存在",function(){return document.getElementById("aiBtn")&&document.getElementById("aiSparBtn");});
+  T("もう一回ボタン存在",function(){return !!document.getElementById("rerollBtn");});
+  T("応援マスコット(SVG)がある",function(){var m=document.getElementById("mascot");return !!m&&m.tagName.toLowerCase()==="svg";});
+  T("マスコットに動く部品（耳/旗/腕/本体）",function(){var m=document.getElementById("mascot");return !!m&&m.querySelector(".m-bob")&&m.querySelector(".m-ear")&&m.querySelector(".m-flag")&&m.querySelector(".m-armR");});
+  T("マスコットに民族衣装と旗の要素",function(){var m=document.getElementById("mascot");return !!m&&/フィリピン/.test(m.getAttribute("aria-label")||"");});
+
+  var ok=tests.filter(function(t){return t.ok;}).length,total=tests.length;
+  var b=document.getElementById("selfBadge");if(b){b.textContent="セルフテスト "+ok+"/"+total+(ok===total?" PASS":" FAIL");b.className="self "+(ok===total?"ok":"ng");}
+  window.__selftests={ok:ok,total:total,fails:tests.filter(function(t){return !t.ok;})};
+  return window.__selftests;
+}
+
+/* ===== 初期化 ===== */
+function init(){
+  if(window.matchMedia){try{if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    document.getElementById("animToggle").checked=false;document.body.classList.add("anim-off");}}catch(e){}}
+  bindEvents();refreshFnamePreview();runSelfTests();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+</script>
+</body>
+</html>
